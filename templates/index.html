@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>3行要約ツール</title>
+    </head>
+    <br>
+        <h2>長文 → 3行要約</h2>
+        <textarea id="input" rows="10" cols="60"></textarea><br><br>
+        <button onclick="summarize()">要約する</button>
+        <h3>結果：</h3>
+        <div id="output"></div>
+        <script>
+            // 要約ボタンが押されたときに呼ばれる関数
+            async function summarize() {
+
+                // textarea から入力テキストを取得(id=inputから)
+                const text = document.getElementById("input").value;
+
+                // FastAPIの /summarize APIを呼び出す
+                const response = await fetch("/summarize", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json" // JSON形式を送る
+                    },
+                    // Python側へ送るデータ
+                    body: JSON.stringify({text: text})
+                });
+
+                // APIから帰ってきたJSONを取得
+                const data = await response.json();
+
+                // 要約結果を画面に表示
+                document.getElementById("output").innerText = data.summary;
+            }
+        </script>
+    </body>
+</html>
